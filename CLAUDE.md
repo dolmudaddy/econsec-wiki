@@ -10,6 +10,7 @@ python sync_econsec.py          # 게시판 확인 → manifest.json 갱신 → 
 2. 신규 호가 있으면 각 호에 대해 **§5 신규 호 처리 절차**를 끝까지 수행한다 (추출 → 핵심광물 스크리닝 → 위키 반영 → 검증).
 3. 처리 결과를 `wiki/00_Home.md`의 "최근 업데이트" 표 맨 위에 추가하고, `wiki/광물별/_대시보드.md`를 재생성한다.
 4. **웹 게시(§11)**: `python scripts/build_site.py`로 깨진 링크 0개를 확인한 뒤 `git add -A && git commit -m "update: {issue}" && git push`. push되면 GitHub Actions가 자동으로 사이트를 재배포한다.
+   - push하면 GitHub Pages와 Railway 양쪽에 자동 배포됨 (Railway는 루트 `Dockerfile`→Caddy 정적 서빙, 공공기관 망의 github.io 차단 대비 병행 주소)
 5. 마지막에 사용자에게 **핵심광물 관점 브리핑**(§5-4 형식)을 출력한다. 핵심광물 관련 내용이 전혀 없는 호라면 "이번 호 핵심광물 언급 없음"으로 명시.
 
 - 경제안보 Review는 격주 금요일 발간. 게시판: https://www.mofa.go.kr/www/brd/m_26799/list.do
@@ -264,11 +265,12 @@ git add -A && git commit -m "update: 26-19" && git push   # 웹 사이트 재배
   `git init && git branch -M main && git remote add origin <repo-url>` → 첫 push → 저장소 Settings › Pages › Source를 **GitHub Actions**로 선택.
   이후 주소는 `https://<계정>.github.io/<저장소명>/`.
 - Claude는 push 전에 반드시 `build_site.py`를 돌려 깨진 링크 0개를 확인한다. 깨진 링크가 있으면 push하지 말고 링크를 고친다.
+- Railway 병행 배포(2026-10-04): `Dockerfile`(python:3.12-slim에서 빌드 → caddy:alpine 서빙) · `Caddyfile`(`:{$PORT}`, gzip, 404) · `railway.json` · `.dockerignore` · `requirements.txt`. 링크는 모두 상대 경로라 서브경로(github.io)·루트(Railway) 양쪽 동작. 환경변수 `SITE_BASE`가 있을 때만 `404.html` 생성(Dockerfile이 `SITE_BASE=/` 지정). Railway 설정은 사용자가 대시보드에서 관리 — Claude는 Railway CLI로 로그인·배포하지 않는다.
 - 사이트 제목·폴더 순서·CSS는 `build_site.py` 상단 상수(`SITE_TITLE`, `FOLDER_ORDER`, `CSS`)에서 바꾼다.
 - 제작자 표기(2026-10-01): 모든 페이지에 `<meta name="author">`와 footer(출처·제작자·면책·CC BY-NC 4.0·최종 빌드일)가 들어간다 — 문안은 `build_site.py`의 `render()` 템플릿. `wiki/소개.md`(type: about)의 `<!-- PAGE_COUNTS -->`는 빌드 때 폴더별 페이지 수 표로 바뀐다. 인용 정보는 루트 `CITATION.cff`.
 
 ## 10. 진행 상태 (Claude가 갱신)
-- 마지막 동기화: 2026-10-01 (신규 0건) | 최신 호: 26-18 (2026-09-18) | manifest 97건
+- 마지막 동기화: 2026-10-04 (신규 0건) | 최신 호: 26-18 (2026-09-18) | manifest 97건
 - [x] 초기 다운로드 (pdf 97건) / [x] 전 호 추출 (raw 97건) / [x] 스크리닝 (screening.csv: 91호 300기사, A후보 98·B후보 68·C후보 134 — 2026-10-01 재생성: 25-06 재추출 + 헬륨 히트 반영)
 - [x] A등급 처리 / [x] B등급 / [x] C 호별 — **처리 방식: 최신 호부터 호 단위(A·B·C 일괄)로 진행**
   - 완료: 26-09 ~ 26-18 (정기호 10개, 2026-09-22 세션) + 26-E02 링크 페이지 / 26-01 ~ 26-08 + 25-12 ~ 25-23 (정기호 20개, 2026-09-29 세션) / 24-14 ~ 25-11 (정기호 20개, 2026-09-29 3차 세션) + 링크 페이지 2024-합본·2025-합본·2025-합본E·26-E01 / 23-16 ~ 24-13 (정기호 20개, 2026-09-29 3차 세션에 호별·이슈·일부 광물 반영 후 미커밋 중단 → 2026-09-30 세션에서 나머지 광물·정책·국가·연계분야 통합 완료) + 링크 페이지 2023-합본

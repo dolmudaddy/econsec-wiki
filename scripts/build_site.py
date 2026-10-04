@@ -278,6 +278,15 @@ def main():
     (SITE / "search.json").write_text(json.dumps(search, ensure_ascii=False), encoding="utf-8")
     if not (SITE / "index.html").exists():
         (SITE / "index.html").write_text(f'<meta http-equiv="refresh" content="0;url={pages[0].href}">', encoding="utf-8")
+    # 404는 임의 깊이 경로에서 응답되므로 상대 경로가 안 통한다 → 사이트 루트(SITE_BASE, 예 "/")가 주어질 때만 생성 (Railway용)
+    site_base = os.environ.get("SITE_BASE")
+    if site_base is not None:
+        site_base = site_base.rstrip("/") + "/"
+        (SITE / "404.html").write_text(f"""<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>페이지를 찾을 수 없음 · {SITE_TITLE}</title><style>{CSS}</style></head>
+<body><div class="top"><a class="brand" href="{site_base}index.html">{SITE_TITLE} <span class="by">created by 조성준</span></a></div>
+<div class="wrap"><main><h1>404 — 페이지를 찾을 수 없습니다</h1><p>주소가 바뀌었거나 없는 페이지입니다. <a href="{site_base}index.html">홈으로 이동</a></p></main></div>
+</body></html>""", encoding="utf-8")
     print(f"site/ 생성 완료: {len(pages)}페이지, 깨진 링크 {broken}개")
     if "--serve" in sys.argv:
         import http.server, functools

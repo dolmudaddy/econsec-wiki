@@ -1,0 +1,9 @@
+.git
+pdf/
+raw/
+.obsidian/
+__pycache__
+site/
+scratchpad/
+_to_delete_git/
+*.md.bak
