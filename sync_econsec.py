@@ -105,10 +105,10 @@ def issue_id(no, title, date):
         y = m.group(1) if m else date[:4]
         y = y if len(y) == 4 else "20" + y
         return f"{y}-합본E" if ("영문" in t or "Economic" in title) else f"{y}-합본"
-    m = re.search(r"영문(\d{2})-(\d{1,2})호", t)
+    m = re.search(r"영문(\d{2})[-_](\d{1,2})호", t)
     if m:
         return f"{m.group(1)}-E{int(m.group(2)):02d}"
-    m = re.search(r"(\d{2})-(\d{1,2})호", t)
+    m = re.search(r"(\d{2})[-_](\d{1,2})호", t)
     if m:
         return f"{m.group(1)}-{int(m.group(2)):02d}"
     m = re.search(r"리뷰(\d{1,2})호", t)
